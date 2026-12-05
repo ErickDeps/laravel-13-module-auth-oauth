@@ -46,6 +46,7 @@
         </div>
 
         <button type="submit">Registrarse</button>
+        <a href="{{ route('login') }}">Ya tienes una cuenta? Inicia sesión</a>
 
     </form>
 </body>

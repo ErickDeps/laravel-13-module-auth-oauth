@@ -8,6 +8,11 @@
 </head>
 <body>
     <h3>Inicio de sesión</h3>
+    @if (session('error'))
+        <div>
+            {{ session('error') }}
+        </div>
+    @endif
 
     <form action="{{ route('login.authenticate') }}" method="post">
         @csrf
@@ -30,7 +35,22 @@
             @enderror
         </div>
 
-        <button type="submit">Registrarse</button>
+        <button type="submit">Entrar</button>
+
+        <br>
+
+        <a href="{{ route('google.redirect') }}">
+            <button type="button">
+                <img
+                    src="https://www.svgrepo.com/show/475656/google-color.svg"
+                    width="20"
+                    alt="Google"
+                >
+
+                Continuar con Google
+            </button>
+        </a>
+        <a href="{{ route('register') }}">No tienes una cuenta? Regístrate</a>
 
     </form>
 
