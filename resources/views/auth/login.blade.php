@@ -34,6 +34,9 @@
                 <span>{{ $message }}</span>
             @enderror
         </div>
+        <div>
+            <label for="remember"><input type="checkbox" name="remember" id="remember"> Recordarme</label>
+        </div>
 
         <button type="submit">Entrar</button>
 

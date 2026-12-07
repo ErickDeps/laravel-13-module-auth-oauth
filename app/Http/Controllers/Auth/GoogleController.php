@@ -35,15 +35,17 @@ class GoogleController extends Controller
                 // Si ya existe el correo, vincular la cuenta
                 $user = User::where('email', $googleUser->getEmail())->first();
                 if($user) {
-                    $user->google_id = $googleUser->getId();
+                    $user->email_verified_at = now();
+                    $user->google_id = $googleUser->id;
                     $user->save();
                 } else {
                     // Registrar un usuario nuevo
                     $user = User::create([
-                        'name' => $googleUser->getName(),
-                        'email' => $googleUser->getEmail(),
+                        'name' => $googleUser->name,
+                        'email' => $googleUser->email,
+                        'email_verified_at' => now(),
                         'password' => bcrypt(Str::random(32)),
-                        'google_id' => $googleUser->getId(),
+                        'google_id' => $googleUser->id,
                     ]);
                 }
             }

@@ -34,7 +34,7 @@ class LoginController extends Controller
         // Evaluar si el usuario debe decidir si quiere
         // mantener su sesión iniciada (Remember Me).
 
-        $remember = true;
+        $remember = $request->boolean('remember');
 
         // PLACEHOLDER:
         // Implementar limitación de intentos de inicio
@@ -52,6 +52,17 @@ class LoginController extends Controller
             // después de una autenticación exitosa.
 
             $request->session()->regenerate();
+
+            $user = Auth::user();
+
+            // Validar que el correo fue verificado
+            if(!$user->hasVerifiedEmail()) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()->route('login')->with('unverified', true)->with('email', $user->email);
+            }
 
             // PLACEHOLDER:
             // Evaluar si necesitas redirigir al usuario
