@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Inicio de sesión</title>
 </head>
+
 <body>
     <h3>Inicio de sesión</h3>
     @if (session('error'))
@@ -14,13 +16,20 @@
         </div>
     @endif
 
+    @if (session('status'))
+        <div class="alert alert-success">
+            {{ session('status') }}
+        </div>
+    @endif
+
+
     <form action="{{ route('login.authenticate') }}" method="post">
         @csrf
 
         {{-- Correo --}}
         <div>
             <label for="email">Correo</label>
-            <input type="email" name="email" id="email" value="{{ old('email') }}" required >
+            <input type="email" name="email" id="email" value="{{ old('email') }}" required>
             @error('email')
                 <span>{{ $message }}</span>
             @enderror
@@ -44,18 +53,37 @@
 
         <a href="{{ route('google.redirect') }}">
             <button type="button">
-                <img
-                    src="https://www.svgrepo.com/show/475656/google-color.svg"
-                    width="20"
-                    alt="Google"
-                >
+                <img src="https://www.svgrepo.com/show/475656/google-color.svg" width="20" alt="Google">
 
                 Continuar con Google
             </button>
         </a>
         <a href="{{ route('register') }}">No tienes una cuenta? Regístrate</a>
 
+        @if (session('unverified'))
+            <div class="alert alert-warning">
+
+                Tu correo electrónico todavía no está verificado.
+
+                Debes verificarlo antes de acceder al sistema.
+
+                <form method="POST" action="{{ route('verification.send') }}">
+
+                    @csrf
+
+                    <input type="hidden" name="email" value="{{ session('verification_email') }}">
+
+                    <button type="submit">
+                        Reenviar correo de verificación
+                    </button>
+
+                </form>
+
+            </div>
+        @endif
+
     </form>
 
 </body>
+
 </html>
