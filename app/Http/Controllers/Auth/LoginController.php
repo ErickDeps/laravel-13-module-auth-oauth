@@ -51,8 +51,6 @@ class LoginController extends Controller
             // Limpiar el registro de intentos fallidos
             // después de una autenticación exitosa.
 
-            $request->session()->regenerate();
-
             $user = Auth::user();
 
             // Validar que el correo fue verificado
@@ -64,12 +62,14 @@ class LoginController extends Controller
                 return redirect()->route('login')->with('unverified', true)->with('email', $user->email);
             }
 
+            $request->session()->regenerate();
+
             // PLACEHOLDER:
             // Evaluar si necesitas redirigir al usuario
             // a una ruta anterior o a una ruta específica
             // según sus permisos.
 
-            return redirect()->route('dashboard');
+            return redirect()->intended(route('dashboard'));
         }
 
         // PLACEHOLDER:
