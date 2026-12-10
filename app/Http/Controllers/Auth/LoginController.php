@@ -55,11 +55,12 @@ class LoginController extends Controller
 
             // Validar que el correo fue verificado
             if(!$user->hasVerifiedEmail()) {
+                $email = $user->email;
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
-                return redirect()->route('login')->with('unverified', true)->with('email', $user->email);
+                return redirect()->route('login')->with('unverified', true)->with('verification_email', $email);
             }
 
             $request->session()->regenerate();
@@ -76,7 +77,7 @@ class LoginController extends Controller
         // Registrar el intento fallido de autenticación
         // y evaluar si se alcanzó el límite permitido.
 
-        return redirect()->back()->withErrors([
+        return back()->withErrors([
             'email' => 'Las credenciales no son correctas'
         ])->withInput();
 

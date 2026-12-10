@@ -60,29 +60,29 @@
         </a>
         <a href="{{ route('register') }}">No tienes una cuenta? Regístrate</a>
 
-        @if (session('unverified'))
-            <div class="alert alert-warning">
-
-                Tu correo electrónico todavía no está verificado.
-
-                Debes verificarlo antes de acceder al sistema.
-
-                <form method="POST" action="{{ route('verification.send') }}">
-
-                    @csrf
-
-                    <input type="hidden" name="email" value="{{ session('verification_email') }}">
-
-                    <button type="submit">
-                        Reenviar correo de verificación
-                    </button>
-
-                </form>
-
-            </div>
-        @endif
-
     </form>
+    @if (session('unverified'))
+    <?= session('verification_email')?>
+        <div class="alert alert-warning">
+
+            Tu correo electrónico todavía no está verificado.
+
+            Debes verificarlo antes de acceder al sistema.
+
+            <form method="POST" action="{{ route('verification.send') }}">
+
+                @csrf
+
+                <input type="hidden" name="email" value="{{ session('verification_email') }}">
+
+                <button type="submit">
+                    Reenviar correo de verificación
+                </button>
+
+            </form>
+
+        </div>
+    @endif
 
 </body>
 
