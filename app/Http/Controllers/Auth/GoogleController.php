@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Socialite;
-use Nette\InvalidStateException;
+use Laravel\Socialite\Two\InvalidStateException;
 use Throwable;
 use Illuminate\Support\Str;
 use App\Http\Controllers\Controller;

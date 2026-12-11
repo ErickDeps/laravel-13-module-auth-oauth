@@ -28,13 +28,18 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
 
     Route::get('/login', [LoginController::class, 'index'])->name('login');
-    Route::post('/login', [LoginController::class, 'authenticate'])->name('login.authenticate');
 
     Route::get('auth/google', [GoogleController::class, 'redirect'])->name('google.redirect');
 
     Route::get('auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
 });
 
+// Rate Limiting para login
+Route::post('/login', [LoginController::class, 'authenticate'])->name('login.authenticate')->middleware('throttle:login');
+
+
+
+// ==== DENTRO DE LA AUTENTICACIÓN
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');

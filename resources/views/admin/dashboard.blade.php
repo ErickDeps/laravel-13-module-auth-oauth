@@ -10,6 +10,7 @@
     <h3>Bienvenido al dashboard {{ $username }} !</h3>
 
     <form action="{{ route('logout') }}" method="post">
+        @csrf
         <button type="submit">Cerrar sesión</button>
     </form>
 </body>
