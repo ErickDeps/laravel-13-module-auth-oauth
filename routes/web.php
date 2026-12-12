@@ -28,6 +28,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
 
     Route::get('/login', [LoginController::class, 'index'])->name('login');
+    Route::post('/login', [LoginController::class, 'authenticate'])->name('login.authenticate');
 
     Route::get('auth/google', [GoogleController::class, 'redirect'])->name('google.redirect');
 
@@ -35,7 +36,6 @@ Route::middleware('guest')->group(function () {
 });
 
 // Rate Limiting para login
-Route::post('/login', [LoginController::class, 'authenticate'])->name('login.authenticate')->middleware('throttle:login');
 
 
 

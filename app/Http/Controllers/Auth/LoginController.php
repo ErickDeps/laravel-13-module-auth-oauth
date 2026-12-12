@@ -14,82 +14,85 @@ class LoginController extends Controller
 {
     public function index(): View
     {
-
         return view('auth.login');
     }
 
     public function authenticate(Request $request)
     {
-        $credenciales = $request->validate([
+        // 1. Validar credenciales
+        $credentials = $request->validate([
             'email' => ['required', 'lowercase', 'email'],
             'password' => ['required'],
         ]);
 
         $remember = $request->boolean('remember');
 
-        // PLACEHOLDER:
-        // Implementar limitación de intentos de inicio
-        // de sesión (Rate Limiting).
+        // 2. Configurar identificadores y límites
+        $email = strtolower($credentials['email']);
+        $ip = $request->ip();
 
-        $key = strtolower($request->email) . '|' . $request->ip();
-        $maxIntentos = 5;
+        $key = $email . '|' . $ip;
+        $emailKey = $email;
 
-        if(RateLimiter::tooManyAttempts($key, $maxIntentos)) {
-            $seconds = RateLimiter::availableIn($key);
+        $maxAttempts = 5;
+        $maxEmailAttempts = 10;
+        $decaySeconds = 300;
+
+        // 3. Comprobar si se alcanzó algún límite
+        if (RateLimiter::tooManyAttempts($key, $maxAttempts) || RateLimiter::tooManyAttempts($emailKey, $maxEmailAttempts)) {
+            $seconds = max(RateLimiter::availableIn($key), RateLimiter::availableIn($emailKey));
 
             throw ValidationException::withMessages([
-                'email' => ["Demasiados intentos. Intenta nuevamente en {$seconds} segundos"]
+                'email' => ["Demasiados intentos. Intenta nuevamente en {$seconds} segundos."],
             ]);
         }
-        //
-        // Considerar también:
-        // - Intentos fallidos consecutivos.
-        // - Tiempo de espera entre intentos.
-        // - Identificación del usuario que realiza los intentos.
 
-        if(Auth::attempt($credenciales, $remember)) {
-
-            // PLACEHOLDER:
-            // Limpiar el registro de intentos fallidos
-            // después de una autenticación exitosa.
+        // 4. Intentar autenticar
+        if (Auth::attempt($credentials, $remember)) {
+            // Limpiar los contadores de intentos fallidos
+            RateLimiter::clear($key);
+            RateLimiter::clear($emailKey);
 
             $user = Auth::user();
 
-            // Validar que el correo fue verificado
-            if(!$user->hasVerifiedEmail()) {
+            // Comprobar si el correo está verificado
+            if (!$user->hasVerifiedEmail()) {
                 $email = $user->email;
+
                 Auth::logout();
+
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
                 return redirect()->route('login')->with('unverified', true)->with('verification_email', $email);
             }
 
+            // Regenerar sesión después de autenticar
             $request->session()->regenerate();
 
             return redirect()->intended(route('dashboard'));
         }
 
-        // PLACEHOLDER:
-        // Registrar el intento fallido de autenticación
-        // y evaluar si se alcanzó el límite permitido.
-        RateLimiter::increment($key, decaySeconds: 300);
+        // 5. Registrar los intentos fallidos
+        RateLimiter::increment($key, decaySeconds: $decaySeconds);
+        RateLimiter::increment($emailKey, decaySeconds: $decaySeconds);
 
-        $remaining = RateLimiter::remaining($key, $maxIntentos);
+        // 6. Calcular los intentos restantes
+        $remaining = min(RateLimiter::remaining($key, $maxAttempts), RateLimiter::remaining($emailKey, $maxEmailAttempts));
+
+        // 7. Mostrar mensaje según los intentos restantes
+        if ($remaining === 0) {
+            $seconds = max(RateLimiter::availableIn($key), RateLimiter::availableIn($emailKey));
+
+            throw ValidationException::withMessages([
+                'email' => ["Has agotado tus intentos. Intenta nuevamente en {$seconds} segundos."],
+            ]);
+        }
 
         throw ValidationException::withMessages([
-            'password' => ["Contraseña incorrecta, te quedan {$remaining} intentos"]
+            'password' => [$remaining === 1 ? 'Contraseña incorrecta. Te queda 1 intento.' : "Contraseña incorrecta. Te quedan {$remaining} intentos."],
         ]);
-
-        return back()->withErrors([
-            'email' => 'Las credenciales no son correctas'
-        ])->onlyInput('email');
-
-        // PLACEHOLDER:
-        // Revisar qué información del formulario debe
-        // conservarse después de un error.
     }
-
 
     public function destroy(Request $request): RedirectResponse
     {
