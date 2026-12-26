@@ -58,6 +58,9 @@
                 Continuar con Google
             </button>
         </a>
+        <br><br>
+        <a href="{{ route('password.request') }}">¿Olvidaste tu contraseña?</a>
+        <br><br>
         <a href="{{ route('register') }}">No tienes una cuenta? Regístrate</a>
 
     </form>

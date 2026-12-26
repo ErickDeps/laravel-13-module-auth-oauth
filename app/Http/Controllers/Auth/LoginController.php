@@ -34,13 +34,13 @@ class LoginController extends Controller
         $key = $email . '|' . $ip;
         $emailKey = $email;
 
-        $maxAttempts = 5;
-        $maxEmailAttempts = 10;
-        $decaySeconds = 300;
+        $maxAttempts = 5;  // por email y por IP
+        $maxEmailAttempts = 10; // por correo
+        $decaySeconds = 300; // 5 minutos
 
         // 3. Comprobar si se alcanzó algún límite
         if (RateLimiter::tooManyAttempts($key, $maxAttempts) || RateLimiter::tooManyAttempts($emailKey, $maxEmailAttempts)) {
-            $seconds = max(RateLimiter::availableIn($key), RateLimiter::availableIn($emailKey));
+            $seconds = max(RateLimiter::availableIn($key), RateLimiter::availableIn($emailKey)); // Tiempo desde que se realizó un intento fallido en cualquiera de las 2 claves.
 
             throw ValidationException::withMessages([
                 'email' => ["Demasiados intentos. Intenta nuevamente en {$seconds} segundos."],
