@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -17,16 +18,9 @@ class RegisterController extends Controller
         return view('auth.register');
     }
 
-    public function store(Request $request): RedirectResponse {
+    public function store(RegisterRequest $request): RedirectResponse {
 
-        // Validar datos
-        $datos = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'lowercase'],
-            'password' => ['required', 'confirmed', Password::defaults()]
-        ]);
-
-        $user = User::where('email', $datos['email'])->first();
+        $user = User::where('email', $request->email)->first();
 
         // Validar si el usuario ya existe
         if($user) {
@@ -37,16 +31,16 @@ class RegisterController extends Controller
 
         // Crear usuario
         $user = User::create([
-            'name' => $datos['name'],
-            'email' => $datos['email'],
-            'password' => $datos['password']
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => $request->password,
         ]);
 
         // disparar evento de registro (útil para verificar correo)
         event(new Registered($user));
 
         // Redirigir al usuario al login
-        return redirect()->route('login');
+        return back()->with('status', '¡Tu cuenta ha sido creada! Se ha enviado un enlace de verificación a tu correo electrónico, por favor revisa tu bandeja de entrada para activar tu cuenta.');
 
     }
 }

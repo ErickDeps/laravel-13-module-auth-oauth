@@ -9,6 +9,18 @@
 <body>
     <h3>Registro de usuarios</h3>
 
+    @if (session('error'))
+        <div>
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @if (session('status'))
+        <div class="alert alert-success">
+            {{ session('status') }}
+        </div>
+    @endif
+
     <form action="{{ route('register.store') }}" method="post">
         @csrf
 
